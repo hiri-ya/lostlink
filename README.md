@@ -138,9 +138,12 @@ Ethereum Sepolia Test Network.
 
 
 
-\## Project Status
+## Project Status
 
+**Deployed — Live on GitHub Pages.**
 
+LostLink is publicly accessible. The project is undergoing real-world testing and further improvements.
 
-Ready for Deployment — Testing and Improvements Ongoing.
+## Live Website
 
+https://hiri-ya.github.io/lostlink/
