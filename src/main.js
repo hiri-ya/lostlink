@@ -21,6 +21,7 @@ const app = document.querySelector("#app");
 
 let selectedItemPhoto = null;
 
+
 document.addEventListener("change", (event) => {
     if (event.target.id !== "itemPhoto") return;
 
@@ -40,9 +41,11 @@ document.addEventListener("change", (event) => {
         return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-        alert("Image must be smaller than 5 MB.");
+    // Maximum photo size: 10 MB
+    if (file.size > 10 * 1024 * 1024) {
+        alert("Image must be 10 MB or smaller.");
         event.target.value = "";
+        selectedItemPhoto = null;
         return;
     }
 
@@ -56,6 +59,7 @@ document.addEventListener("change", (event) => {
         container.style.display = "block";
     }
 });
+
 
 document.addEventListener("click", (event) => {
     if (event.target.id !== "removePhotoBtn") return;
@@ -293,7 +297,7 @@ function renderItems() {
         if (["Returned", "Cancelled"].includes(item.status)) return false;
         const matchesSearch =
             item.name.toLowerCase().includes(search) ||
-            item.location.toLowerCase().includes(search);
+            (item.location || "").toLowerCase().includes(search);
 
         const matchesCategory =
             category === "All" || item.category === category;
@@ -324,7 +328,7 @@ function renderItems() {
                 <h3>${escapeHTML(item.name)}</h3>
 
                 <p class="item-location">
-                    ◉ ${escapeHTML(item.location)}
+                    ◉ ${escapeHTML(item.location || "Location unknown")}
                 </p>
 
                 <div class="item-bottom">
@@ -379,8 +383,12 @@ function reportForm(type) {
                 <option>Other</option>
             </select>
 
-            <label>${found ? "Found location" : "Last seen location"}</label>
-            <input name="location" placeholder="e.g. ASTU Library" required>
+            <label>${found ? "Found location" : "Last seen location (optional)"}</label>
+            <input
+                name="location"
+                placeholder="e.g. ASTU Library"
+                ${found ? "required" : ""}
+            >
 
             ${found ? `<label>Date found</label><input name="eventDate" type="date" required>` : ""}
 
@@ -394,7 +402,7 @@ function reportForm(type) {
             <label for="itemPhoto">Item photo (optional, public)</label>
             <input type="file" id="itemPhoto" name="itemPhoto"
                 accept="image/jpeg,image/png,image/webp">
-            <small>Max 5 MB. Don't show private marks or ID numbers.</small>
+            <small>Max 10 MB. Don't show private marks or ID numbers.</small>
             <div id="photoPreviewContainer" style="display:none">
                 <img id="photoPreview" alt="Preview" style="width:100%;max-height:220px;object-fit:contain">
                 <button type="button" id="removePhotoBtn">Remove photo</button>
@@ -468,7 +476,8 @@ async function showDetails(id) {
     const words = (text) => text.toLowerCase().split(/\W+/)
         .filter(w => w.length > 2 && !["astu", "the", "near"].includes(w));
 
-    const shares = (a, b) => words(a).some(w => words(b).includes(w));
+    const shares = (a, b) =>
+    words(a || "").some(w => words(b || "").includes(w));
 
     const matches = item.status !== "Open" ? [] : items.filter(other =>
         other.type !== item.type &&
@@ -482,7 +491,7 @@ async function showDetails(id) {
         actionButtons += `<h3>Possible matches</h3>` + matches.map(m => `
             <button class="suggest-btn" data-id="${m.id}">
                 ${m.type === "found" ? "FOUND" : "LOST"}:
-                ${escapeHTML(m.name)}, ${escapeHTML(m.location)}
+                ${escapeHTML(m.name)}, ${escapeHTML(m.location || "Location unknown")}
             </button>
         `).join("");
     }
@@ -501,7 +510,7 @@ async function showDetails(id) {
 
         <div class="detail-list">
             <p><strong>Category:</strong> ${escapeHTML(item.category)}</p>
-            <p><strong>Location:</strong> ${escapeHTML(item.location)}</p>
+            <p><strong>Location:</strong> ${escapeHTML(item.location || "Location unknown")}</p>
             <p><strong>Date:</strong> ${escapeHTML(item.date)}</p>
             <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
             <p><strong>Reward:</strong> ${escapeHTML(item.reward)} ETH</p>
